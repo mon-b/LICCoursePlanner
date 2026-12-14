@@ -274,6 +274,65 @@
   border-color: rgba(139, 69, 255, 0.4);
 }
 
+.tavCard {
+  align-self: flex-start;
+  background: rgba(245, 158, 11, 0.06);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.tavCard::before {
+  background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%);
+}
+
+.tavCard:hover {
+  box-shadow: 0 12px 28px rgba(245, 158, 11, 0.2);
+  border-color: rgba(251, 191, 36, 0.6);
+}
+
+.addTavButton {
+  align-self: flex-start;
+  margin-top: 8px;
+  width: 28px;
+  min-height: 76px;
+  padding: 6px 2px;
+  border-radius: 6px;
+  border: 1px dashed rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.05);
+  color: rgba(251, 191, 36, 0.7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  flex: 0 0 auto;
+  opacity: 0.55;
+  transition: all 0.2s ease;
+}
+
+.addTavButton:hover {
+  opacity: 1;
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.8);
+  color: #fde68a;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.2);
+}
+
+.addTavIcon {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.addTavLabel {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
 .actionCard {
   background: rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(20px);

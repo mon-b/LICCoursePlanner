@@ -114,9 +114,18 @@ export default function PlannerPage() {
         let isValid = true;
         
         if (containerId.startsWith('sem')) {
-          const semesterNumber = parseInt(containerId.replace('sem', ''));
+          const semesterNumber = parseFloat(containerId.replace('sem', ''));
+          const targetSemester = state.semesters.find(s => s.number === semesterNumber);
+          const isTargetTav = targetSemester && (targetSemester.isTav || !Number.isInteger(targetSemester.number));
 
-          if (!isParityValid(courseData, semesterNumber)) {
+          if (
+            isTargetTav &&
+            targetSemester.courses.length >= 1 &&
+            !targetSemester.courses.some(c => c.id === courseId)
+          ) {
+            alert(t('tavMaxCoursesError'));
+            isValid = false;
+          } else if (!isParityValid(courseData, semesterNumber)) {
             alert(t('parityError'));
             isValid = false;
           } else if (!validatePrerequisites(courseId, semesterNumber, state, findCourseData)) {
@@ -202,7 +211,7 @@ export default function PlannerPage() {
     }
 
     const electiveTypes = [
-        'opt', 'opt-cien', 'optcomp', 'opt-mat', 'optlet', 'econ', 'optcom', 'opt-ast', 'optbio'
+        'opt', 'opt-cien', 'optcomp', 'optisw', 'optia', 'optdis', 'opt-mat', 'optlet', 'econ', 'optcom', 'opt-ast', 'optbio'
     ];
 
     if (course && (electiveTypes.includes(course.type) || courseId === 'OPTC1')) {
@@ -339,27 +348,47 @@ export default function PlannerPage() {
         <div className={styles.contentContainer}>
           <div className={styles.semesterArea}>
             <div className={styles.semesterGrid}>
-              {state.semesters
+              {[...state.semesters]
                 .sort((a, b) => a.number - b.number)
-                .map(semester => (
-                  <div
-                    key={semester.number}
-                    className={styles.semesterCard}
-                  >
-                    <Semester
-                      semester={semester}
-                      onCourseClick={handleCourseClick}
-                      onMouseDown={handleMouseDown}
-                      onHoverStart={setHoveredCourseId}
-                      onHoverEnd={() => setHoveredCourseId(null)}
-                      onEdit={handleCourseEdit}
-                      prereqColors={prereqColors}
-                      draggedCourseId={dragState.courseId}
-                      activeDropTarget={activeDropTarget}
-                      onUpdateDropTarget={handleUpdateDropTarget}
-                    />
-                  </div>
-                ))}
+                .map(semester => {
+                  const isTav = !!semester.isTav || !Number.isInteger(semester.number);
+                  const isEndOfYear = !isTav && semester.number % 2 === 0;
+                  const hasNextTav = isEndOfYear && state.semesters.some(s => s.number === semester.number + 0.5);
+
+                  return (
+                    <React.Fragment key={semester.number}>
+                      <div
+                        className={`${styles.semesterCard} ${isTav ? styles.tavCard : ''}`}
+                      >
+                        <Semester
+                          semester={semester}
+                          onCourseClick={handleCourseClick}
+                          onMouseDown={handleMouseDown}
+                          onHoverStart={setHoveredCourseId}
+                          onHoverEnd={() => setHoveredCourseId(null)}
+                          onEdit={handleCourseEdit}
+                          prereqColors={prereqColors}
+                          draggedCourseId={dragState.courseId}
+                          activeDropTarget={activeDropTarget}
+                          onUpdateDropTarget={handleUpdateDropTarget}
+                        />
+                      </div>
+
+                      {isEndOfYear && !hasNextTav && (
+                        <button
+                          type="button"
+                          className={styles.addTavButton}
+                          data-html2canvas-ignore="true"
+                          onClick={() => dispatch({ type: 'ADD_TAV', payload: { afterSemester: semester.number } })}
+                          title={`${t('addTav')} (TAV ${semester.number / 2})`}
+                        >
+                          <span className={styles.addTavIcon}>+</span>
+                          <span className={styles.addTavLabel}>{t('tav')}</span>
+                        </button>
+                      )}
+                    </React.Fragment>
+                  );
+                })}
             </div>
           </div>
         </div>
@@ -403,7 +432,7 @@ export default function PlannerPage() {
               filterType={
                 selectingCourseId === 'OPTC1' 
                   ? 'opt-cien' 
-                  : ['optcomp', 'optlet', 'econ', 'optcom', 'opt-ast', 'optbio', 'opt-mat']
+                  : ['optcomp', 'optisw', 'optia', 'optdis', 'optlet', 'econ', 'optcom', 'opt-ast', 'optbio', 'opt-mat']
               }
               enableCategories={selectingCourseId !== 'OPTC1'}
               onSelect={(course) => {

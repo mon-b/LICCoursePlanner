@@ -3,6 +3,7 @@ import { Course, AppState, CourseParity } from '../types/course';
 export function isParityValid(course: Course, semesterNumber: number): boolean {
   const parity = course.parity;
   if (!parity || parity === 'both') return true;
+  if (!Number.isInteger(semesterNumber)) return true;
   
   const isEvenSemester = semesterNumber % 2 === 0;
   if (parity === 'even' && !isEvenSemester) return false;

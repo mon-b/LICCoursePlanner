@@ -16,6 +16,9 @@ const PALETTES: Record<string, PaletteConfig> = {
       eti: '#fb923c',
       opt: '#38bdf8',
       optcomp: '#8b5cf6',
+      optisw: '#0ea5e9',
+      optia: '#c084fc',
+      optdis: '#f43f5e',
       'opt-cien': '#22c55e',
       'opt-mat': '#e879f9',
       optlet: '#f87171',
@@ -38,6 +41,9 @@ const PALETTES: Record<string, PaletteConfig> = {
       eti: 'linear-gradient(135deg, #2898BD 0%, #1f7a9a 100%)',
       opt: 'linear-gradient(135deg, #6E5DC6 0%, #5a4ba3 100%)',
       optcomp: 'linear-gradient(135deg, #1686d6 0%, #1270b3 100%)',
+      optisw: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+      optia: 'linear-gradient(135deg, #9333ea 0%, #7e22ce 100%)',
+      optdis: 'linear-gradient(135deg, #e11d48 0%, #be123c 100%)',
       'opt-cien': 'linear-gradient(135deg, #1F845A 0%, #196b47 100%)',
       'opt-mat': 'linear-gradient(135deg, #DA62AC 0%, #c4498a 100%)',
       optlet: 'linear-gradient(135deg, #E56910 0%, #cc5500 100%)',
@@ -72,6 +78,7 @@ type CoursePlannerAction =
   | { type: 'MOVE_COURSE'; payload: { courseId: string; fromContainer: string; toContainer: string; toIndex?: number } }
   | { type: 'TOGGLE_COURSE_TAKEN'; payload: { courseId: string } }
   | { type: 'ADD_SEMESTER' }
+  | { type: 'ADD_TAV'; payload: { afterSemester: number } }
   | { type: 'DELETE_SEMESTER'; payload: { semesterNumber: number } }
   | { type: 'RESET_PLANNER'; payload: { genId: string } }
   | { type: 'TOGGLE_COURSE_POOL' }
@@ -84,7 +91,7 @@ const CoursePlannerContext = createContext<CoursePlannerContextType | undefined>
 
 const STORAGE_KEY_PREFIX = 'coursePlannerState';
 const CURRENT_GEN_KEY = 'coursePlannerCurrentGen';
-const DATA_VERSION = 3;
+const DATA_VERSION = 4;
 
 const initialState: AppState = {
   semesters: [],
@@ -97,8 +104,11 @@ const initialState: AppState = {
   version: DATA_VERSION
 };
 
-function findNextAvailableSemesterNumber(semesters: { number: number; courses: any[] }[]): number {
-  const existingNumbers = semesters.map(sem => sem.number).sort((a, b) => a - b);
+function findNextAvailableSemesterNumber(semesters: { number: number; courses: any[]; isTav?: boolean }[]): number {
+  const existingNumbers = semesters
+    .filter(sem => !sem.isTav && Number.isInteger(sem.number))
+    .map(sem => sem.number)
+    .sort((a, b) => a - b);
   
   for (let i = 1; i <= existingNumbers.length + 1; i++) {
     if (!existingNumbers.includes(i)) {
@@ -127,11 +137,14 @@ function coursePlannerReducer(state: AppState, action: CoursePlannerAction): App
           newCoursePool.push(courseState);
         }
       } else if (toContainer.startsWith('sem')) {
-        const semesterNumber = parseInt(toContainer.replace('sem', ''));
+        const semesterNumber = parseFloat(toContainer.replace('sem', ''));
         const courseState = findCourseState(courseId, state);
         if (courseState) {
           newSemesters = newSemesters.map(sem => {
             if (sem.number === semesterNumber) {
+              if (sem.isTav && sem.courses.length >= 1) {
+                return sem;
+              }
               const newCourses = [...sem.courses];
               if (toIndex !== undefined) {
                 newCourses.splice(toIndex, 0, courseState);
@@ -179,6 +192,20 @@ function coursePlannerReducer(state: AppState, action: CoursePlannerAction): App
             ],
             semesterCount: Math.max(state.semesterCount, newSemesterNumber)
         };
+    }
+
+    case 'ADD_TAV': {
+      const tavNumber = action.payload.afterSemester + 0.5;
+      if (state.semesters.some(s => s.number === tavNumber)) {
+        return state;
+      }
+      return {
+        ...state,
+        semesters: [
+          ...state.semesters,
+          { number: tavNumber, courses: [], isTav: true }
+        ]
+      };
     }
     
     case 'DELETE_SEMESTER': {
@@ -303,6 +330,9 @@ function initializeDefaultState(genId: string = 'genLegacy'): AppState {
     'opt': 3,
     'opt-cien': 3,
     'optcomp': 3,
+    'optisw': 3,
+    'optia': 3,
+    'optdis': 3,
     'optlet': 3,
     'econ': 3,
     'opt-ast': 3,

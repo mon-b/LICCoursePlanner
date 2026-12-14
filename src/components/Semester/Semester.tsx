@@ -34,7 +34,12 @@ export default function Semester({
   const { t } = useTranslation();
   const { dispatch, findCourseData } = useCoursePlanner();
 
+  const isTav = !!semester.isTav || !Number.isInteger(semester.number);
+  const tavYear = isTav ? Math.floor(semester.number / 2) : null;
+  const isTavFull = isTav && semester.courses.length >= 1 && !semester.courses.some(c => c.id === draggedCourseId);
+
   const calculateInsertIndex = (e: React.MouseEvent, containerElement: HTMLElement): number => {
+    if (isTav) return 0;
     const rect = containerElement.getBoundingClientRect();
     const y = e.clientY - rect.top;
     
@@ -49,6 +54,10 @@ export default function Semester({
 
   const handleMouseMove = (e: React.MouseEvent) => {
     if (!draggedCourseId) return;
+    if (isTavFull) {
+      onUpdateDropTarget(`sem${semester.number}`, 0);
+      return;
+    }
     
     const containerElement = e.currentTarget as HTMLElement;
     const index = calculateInsertIndex(e, containerElement);
@@ -81,7 +90,7 @@ export default function Semester({
   }
 
   
-  const isDragOver = isTarget;
+  const isDragOver = isTarget && !isTavFull;
 
   const totalCredits = useMemo(() => {
     return semester.courses.reduce((sum, courseState) => {
@@ -91,18 +100,19 @@ export default function Semester({
   }, [semester.courses, findCourseData]);
 
   return (
-    <div className={styles.semester}>
-      <div className={styles.semesterHead}>
-        <span>{t('semester')} {semester.number}</span>
-        {semester.number > 8 && (
+    <div className={clsx(styles.semester, isTav && styles.tavSemester)}>
+      <div className={clsx(styles.semesterHead, isTav && styles.tavHead)}>
+        <span>{isTav ? `☀️ ${t('tav')} ${tavYear}` : `${t('semester')} ${semester.number}`}</span>
+        {(isTav || semester.number > 8) && (
           <button
             className={styles.deleteSemesterBtn}
             onClick={() => {
-              if (window.confirm(t('confirmDeleteSemester'))) {
+              const confirmMsg = isTav ? t('confirmDeleteTav') : t('confirmDeleteSemester');
+              if (window.confirm(confirmMsg)) {
                 dispatch({ type: 'DELETE_SEMESTER', payload: { semesterNumber: semester.number } });
               }
             }}
-            title={t('deleteSemester')}
+            title={isTav ? t('deleteTav') : t('deleteSemester')}
           >
           </button>
         )}
@@ -153,19 +163,19 @@ export default function Semester({
 
         {semester.courses.length === 0 && !draggedCourseId && (
           <div className={styles.emptyMessage}>
-            {t('dropCoursesHere')}
+            {isTav ? t('dropTavCourseHere') : t('dropCoursesHere')}
           </div>
         )}
         
         {semester.courses.length === 0 && draggedCourseId && !renderInsertIndex && (
            <div className={styles.emptyMessage}>
-             {t('dropCoursesHere')}
+             {isTav ? t('dropTavCourseHere') : t('dropCoursesHere')}
            </div>
         )}
       </div>
       
       <div className={styles.semesterFooter}>
-        <span className={styles.creditsValue}>{totalCredits}</span> {t('courseCredits')}
+        <span className={clsx(styles.creditsValue, isTav && styles.tavCreditsValue)}>{totalCredits}</span> {t('courseCredits')}
       </div>
     </div>
   );

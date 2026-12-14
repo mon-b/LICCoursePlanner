@@ -192,3 +192,15 @@
   font-weight: 600;
   margin-right: 3px;
 }
+
+.tavSemester {
+  min-height: 175px;
+}
+
+.tavHead {
+  color: rgba(251, 191, 36, 0.95);
+}
+
+.tavCreditsValue {
+  color: #fbbf24;
+}
