@@ -6,6 +6,9 @@ export type CourseType =
   | 'eti' 
   | 'opt' 
   | 'optcomp' 
+  | 'optisw'
+  | 'optia'
+  | 'optdis'
   | 'opt-cien' 
   | 'opt-mat' 
   | 'optlet' 
@@ -46,6 +49,7 @@ export interface CourseState {
 export interface SemesterState {
   number: number;
   courses: CourseState[];
+  isTav?: boolean;
 }
 export interface PaletteConfig {
   id: string;
@@ -58,6 +62,9 @@ export interface PaletteConfig {
     eti: string;
     opt: string;
     optcomp: string;
+    optisw: string;
+    optia: string;
+    optdis: string;
     'opt-cien': string;
     'opt-mat': string;
     optlet: string;

@@ -42,7 +42,7 @@ export default function Course({
       }
       
       const electiveTypes = [
-        'opt', 'opt-cien', 'optcomp', 'opt-mat', 'optlet', 'econ', 'optcom', 'opt-ast', 'optbio'
+        'opt', 'opt-cien', 'optcomp', 'optisw', 'optia', 'optdis', 'opt-mat', 'optlet', 'econ', 'optcom', 'opt-ast', 'optbio'
       ];
 
       if (
@@ -115,6 +115,9 @@ export default function Course({
       'eti': 'eti',
       'opt': 'opt',
       'optcomp': 'optcomp',
+      'optisw': 'optisw',
+      'optia': 'optia',
+      'optdis': 'optdis',
       'opt-cien': 'opt-cien',
       'optcom': 'optcom',
       'opt-mat': 'opt-mat',

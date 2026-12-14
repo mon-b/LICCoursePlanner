@@ -69,6 +69,9 @@ export default function CoursePool({
     { id: 'core', label: t('categories.core'), types: ['dcc', 'major'] },
     { id: 'math', label: t('categories.math'), types: ['fmat'] },
     { id: 'opt_cs', label: t('courseTypes.optcomp'), types: ['optcomp'] },
+    { id: 'opt_isw', label: t('courseTypes.optisw'), types: ['optisw'] },
+    { id: 'opt_ia', label: t('courseTypes.optia'), types: ['optia'] },
+    { id: 'opt_dis', label: t('courseTypes.optdis'), types: ['optdis'] },
     { id: 'opt_science', label: t('courseTypes.opt-cien'), types: ['opt-cien'] },
     { id: 'opt_mat', label: t('courseTypes.opt-mat'), types: ['opt-mat'] },
     { id: 'opt_lit', label: t('courseTypes.optlet'), types: ['optlet'] },
@@ -81,7 +84,25 @@ export default function CoursePool({
   ], [t]);
   
   const filteredCourses = useMemo(() => {
-    return state.coursePool.filter(courseState => {
+    const selectedCategory = categories.find(cat => cat.id === activeCategory);
+    const includeSemesterCourses = activeCategory === 'core' || activeCategory === 'math';
+
+    const sourceCourses = includeSemesterCourses
+      ? (() => {
+          const seen = new Set<string>();
+          const combined = [
+            ...state.semesters.flatMap(sem => sem.courses),
+            ...state.coursePool
+          ];
+          return combined.filter(c => {
+            if (seen.has(c.id)) return false;
+            seen.add(c.id);
+            return true;
+          });
+        })()
+      : state.coursePool;
+
+    return sourceCourses.filter(courseState => {
       const course = findCourseData(courseState.id);
       if (!course) return false;
       
@@ -89,13 +110,12 @@ export default function CoursePool({
         course.name_stylized.toLowerCase().includes(searchTerm.toLowerCase()) ||
         course.id.toLowerCase().includes(searchTerm.toLowerCase());
       
-      const selectedCategory = categories.find(cat => cat.id === activeCategory);
       const matchesCategory = activeCategory === 'all' || 
         (selectedCategory && selectedCategory.types.includes(courseState.type));
       
       return matchesSearch && matchesCategory;
     });
-  }, [state.coursePool, findCourseData, searchTerm, activeCategory, categories]);
+  }, [state.coursePool, state.semesters, findCourseData, searchTerm, activeCategory, categories]);
   
   const handleMouseMove = () => {
     onUpdateDropTarget('course-pool');
